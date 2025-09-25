@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>스마트촌 수학 공식/개념</title>
+<style>
+  body{font-family:sans-serif;margin:0;padding:20px;background:#f5f7fb;}
+  h1{margin-top:0;}
+  select,input,button{margin:4px;padding:6px;}
+  .card{background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0;}
+  .meta{color:#555;font-size:0.9em;}
+</style>
+</head>
+<body>
+  <h1>스마트촌 수학 공식/개념</h1>
+
+  <div>
+    <label>학년:
+      <select id="gradeSelect">
+        <option value="all">전체</option>
+        <option>초등 1</option>
+        <option>초등 2</option>
+        <option>초등 3</option>
+        <option>초등 4</option>
+        <option>초등 5</option>
+        <option>초등 6</option>
+        <option>중등 1</option>
+        <option>중등 2</option>
+        <option>중등 3</option>
+        <option>고등 1</option>
+        <option>고등 2</option>
+        <option>고등 3</option>
+      </select>
+    </label>
+
+    <label>파트:
+      <select id="partSelect">
+        <option value="all">전체</option>
+        <option value="geometry">기하</option>
+        <option value="algebra">대수</option>
+      </select>
+    </label>
+
+    <input type="search" id="searchInput" placeholder="검색어 입력" />
+  </div>
+
+  <div id="cards"></div>
+
+<script>
+const FORMULAS = [
+  {grade:"초등 6", part:"algebra", title:"평균", expr:"평균 = (합계) / (개수)", note:"데이터의 평균을 구하는 공식"},
+  {grade:"중등 2", part:"geometry", title:"피타고라스 정리", expr:"a² + b² = c²", note:"직각삼각형의 빗변 공식"},
+  {grade:"고등 1", part:"algebra", title:"이차방정식 근의 공식", expr:"x = (-b ± √(b²-4ac)) / (2a)", note:"ax²+bx+c=0일 때"},
+  {grade:"중등 3", part:"geometry", title:"삼각형 넓이", expr:"(밑 × 높이) / 2", note:"기본 넓이 공식"},
+  {grade:"고등 2", part:"algebra", title:"등차수열의 합", expr:"Sₙ = n/2 (a₁ + aₙ)", note:"초항 a₁, 항수 n"}
+];
+
+const gradeSelect = document.getElementById("gradeSelect");
+const partSelect = document.getElementById("partSelect");
+const searchInput = document.getElementById("searchInput");
+const cards = document.getElementById("cards");
+
+function render(){
+  cards.innerHTML = "";
+  const g = gradeSelect.value;
+  const p = partSelect.value;
+  const q = searchInput.value.toLowerCase();
+
+  const filtered = FORMULAS.filter(f=>{
+    if(g!=="all" && f.grade!==g) return false;
+    if(p!=="all" && f.part!==p) return false;
+    if(q && !(f.title.toLowerCase().includes(q)||f.expr.toLowerCase().includes(q)||f.note.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if(filtered.length===0){
+    cards.innerHTML = "<p>해당 조건의 공식을 찾을 수 없습니다.</p>";
+    return;
+  }
+
+  filtered.forEach(f=>{
+    const div = document.createElement("div");
+    div.className="card";
+    div.innerHTML = `<h3>${f.title}</h3>
+      <div class="meta">${f.grade} · ${f.part}</div>
+      <div><b>공식:</b> ${f.expr}</div>
+      <div>${f.note}</div>`;
+    cards.appendChild(div);
+  });
+}
+
+gradeSelect.onchange=render;
+partSelect.onchange=render;
+searchInput.oninput=render;
+
+render();
+</script>
+</body>
+</html>
